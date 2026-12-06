@@ -1,0 +1,6 @@
+PREFIX schema: <https://schema.org/>
+SELECT DISTINCT ?d WHERE {
+  ?d a schema:Dataset .
+  FILTER(STRSTARTS(STR(?d), "https://doi.org/10.26165/juelich-data"))
+}
+ORDER BY ?d

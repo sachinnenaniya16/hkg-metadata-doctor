@@ -1,0 +1,8 @@
+PREFIX schema: <https://schema.org/>
+SELECT ?g ?d ?p ?o WHERE {
+  VALUES ?d { __VALUES__ }
+  GRAPH ?g {
+    ?d ?p ?o .
+    FILTER(STRSTARTS(STR(?p), "https://schema.org/"))
+  }
+}
