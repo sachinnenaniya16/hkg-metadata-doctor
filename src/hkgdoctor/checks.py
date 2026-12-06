@@ -104,7 +104,37 @@ def check_licence(dataset, record):
     return [Issue(dataset, "licence_missing", "warning", "all", "no licence in any source graph")]
 
 
-ALL_CHECKS = (check_identifier, check_dates, check_orcids, check_licence)
+ENTITY_RE = re.compile(r"&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);")
+TEXT_FIELDS = ("name", "description")
+
+
+def check_empty_values(dataset, record):
+    """Flag properties whose value is an empty or blank literal."""
+    issues = []
+    for graph, props in record.items():
+        for prop, values in props.items():
+            empty = [v for v in values if v.kind == "literal" and not v.text.strip()]
+            if empty:
+                issues.append(Issue(dataset, "empty_value", "warning", graph,
+                                    f"{prop}: {len(empty)} empty value(s)"))
+    return issues
+
+
+def check_html_entities(dataset, record):
+    """Flag HTML entities such as &gt; left in name or description text."""
+    issues = []
+    for graph, props in record.items():
+        for field in TEXT_FIELDS:
+            for value in props.get(field, []):
+                found = sorted(set(ENTITY_RE.findall(value.text)))
+                if found:
+                    issues.append(Issue(dataset, "html_entity_in_text", "info", graph,
+                                        f"{field}: {', '.join(found)}"))
+    return issues
+
+
+ALL_CHECKS = (check_identifier, check_dates, check_orcids, check_licence,
+              check_empty_values, check_html_entities)
 
 
 def run_checks(records):
