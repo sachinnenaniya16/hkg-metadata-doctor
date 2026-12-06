@@ -50,7 +50,7 @@ Notes:
 - "Licence missing" means missing in the graph. The original record may have one; I
   have not checked the DataCite API.
 - HTML entities: hypothesis is escaping or tag stripping during harvest or conversion.
-- The one flagged ORCID iD has not been verified at orcid.org.
+- The one flagged ORCID iD fails the checksum and does not resolve at orcid.org (page not found, checked 6 Dec 2026). Likely a typo in the source metadata; I did not trace where it entered.
 - person_without_orcid is informational, not an error.
 
 ## Limits
