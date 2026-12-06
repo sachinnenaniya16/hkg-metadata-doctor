@@ -78,16 +78,20 @@ def check_orcids(dataset, record):
     issues = []
     for graph, props in record.items():
         without = 0
+        people = []
         for prop in PEOPLE_PROPERTIES:
             for value in props.get(prop, []):
-                if "orcid.org" not in value.text.lower():
-                    without += 1
-                    continue
-                match = ORCID_RE.match(value.text)
-                if not match:
-                    issues.append(Issue(dataset, "orcid_malformed", "warning", graph, value.text))
-                elif not orcid_checksum_ok(match.group(1)):
-                    issues.append(Issue(dataset, "orcid_bad_checksum", "error", graph, value.text))
+                if value not in people:  # one person can be listed as author and creator
+                    people.append(value)
+        for value in people:
+            if "orcid.org" not in value.text.lower():
+                without += 1
+                continue
+            match = ORCID_RE.match(value.text)
+            if not match:
+                issues.append(Issue(dataset, "orcid_malformed", "warning", graph, value.text))
+            elif not orcid_checksum_ok(match.group(1)):
+                issues.append(Issue(dataset, "orcid_bad_checksum", "error", graph, value.text))
         if without:
             issues.append(Issue(dataset, "person_without_orcid", "info", graph,
                                 f"{without} people without an ORCID"))

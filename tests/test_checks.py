@@ -73,3 +73,9 @@ def test_licence_missing_and_present():
     assert names(check_licence(D, {"DataCite": {}, "JuelichData": {}})) == {"licence_missing"}
     record = {"DataCite": {}, "JuelichData": {"license": [iri("https://creativecommons.org/licenses/by/4.0/")]}}
     assert check_licence(D, record) == []
+
+
+def test_person_listed_as_author_and_creator_counts_once():
+    orcid = iri("https://orcid.org/0000-0002-1825-0098")  # bad checksum
+    record = {"JuelichData": {"author": [orcid], "creator": [orcid]}}
+    assert len(check_orcids(D, record)) == 1
